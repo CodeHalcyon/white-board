@@ -1,0 +1,247 @@
+/* --- Global & Root Styles --- */
+:root {
+    --primary-brand-color: #007aff;
+    --primary-brand-color-light: #e6f2ff;
+    --background-color: #f4f5f7;
+    --surface-color: #ffffff;
+    --border-color: #dfe1e6;
+    --text-color: #172b4d;
+    --text-color-light: #5e6c84;
+    --shadow-color: rgba(9, 30, 66, 0.15);
+    --shadow-light-color: rgba(9, 30, 66, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Main Layout --- */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* --- Toolbar --- */
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    background-color: var(--surface-color);
+    box-shadow: 0 2px 4px var(--shadow-light-color);
+    border-bottom: 1px solid var(--border-color);
+    gap: 1.5rem;
+    z-index: 100;
+}
+
+.tool-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tool-group .separator {
+    width: 1px;
+    height: 2.5rem;
+    background-color: var(--border-color);
+    margin: 0 0.5rem;
+}
+
+/* --- Buttons & Inputs --- */
+.tool-btn, .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background-color: transparent;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    color: var(--text-color-light);
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.tool-btn:hover, .action-btn:hover {
+    background-color: var(--background-color);
+    color: var(--text-color);
+}
+
+.tool-btn.active {
+    background-color: var(--primary-brand-color-light);
+    color: var(--primary-brand-color);
+    border-color: var(--primary-brand-color);
+}
+
+.action-btn.clear {
+    color: #de350b;
+}
+
+.action-btn.clear:hover {
+    background-color: #ffedeb;
+    color: #bf2600;
+}
+
+/* --- Specific Tool Inputs --- */
+.settings-group label {
+    font-size: 0.9rem;
+    color: var(--text-color-light);
+    margin-right: -0.25rem;
+}
+
+input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    background-color: transparent;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    transition: border-color 0.2s ease;
+}
+
+input[type="color"]:hover {
+    border-color: var(--primary-brand-color);
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+}
+
+input[type="color"]::-moz-color-swatch {
+    border: none;
+    border-radius: 50%;
+    padding: 0;
+}
+
+input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 120px;
+    height: 6px;
+    background: var(--border-color);
+    border-radius: 3px;
+    outline: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--primary-brand-color);
+    border-radius: 50%;
+    border: 3px solid var(--surface-color);
+    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--primary-brand-color);
+    border-radius: 50%;
+    border: 3px solid var(--surface-color);
+    box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    cursor: pointer;
+}
+
+/* --- Whiteboard Canvas Area --- */
+.whiteboard-container {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+    overflow: auto;
+}
+
+.whiteboard-canvas {
+    background-color: var(--surface-color);
+    box-shadow: 0 4px 12px var(--shadow-color);
+    border-radius: 8px;
+    cursor: crosshair;
+    /* The width and height will be set by JavaScript */
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* Cursor styles for different tools */
+.whiteboard-canvas.cursor-pen { cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="black"><path d="M18.364 2.636a2 2 0 0 1 2.828 2.828l-12 12-4.242 1.414 1.414-4.242 12-12zM16.95 4.05l-12 12L4.05 16.95l12-12z"/></svg>') 0 24, crosshair; }
+.whiteboard-canvas.cursor-eraser { cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 6.5L6.5 20.5"/><path d="M6.5 6.5L20.5 20.5"/><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/></svg>') 14 14, auto; }
+.whiteboard-canvas.cursor-text { cursor: text; }
+.whiteboard-canvas.cursor-shape { cursor: crosshair; }
+
+
+/* --- Responsive Design --- */
+@media (max-width: 768px) {
+    .toolbar {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .tool-group {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .tool-group .separator {
+        display: none;
+    }
+
+    .settings-group {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    input[type="range"] {
+        width: 100%;
+        max-width: 250px;
+    }
+
+    .whiteboard-container {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .tool-btn, .action-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .toolbar {
+        padding: 0.5rem;
+    }
+
+    .whiteboard-container {
+        padding: 0.5rem;
+    }
+}

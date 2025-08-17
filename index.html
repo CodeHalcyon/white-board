@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Whiteboard</title>
+    
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Reset and Base Styles */
+        :root {
+            --bg-color: #f4f7f6;
+            --canvas-bg: #ffffff;
+            --text-color: #1a1a1a;
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --tertiary-color: #17a2b8;
+            --border-color: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.05);
+            --header-height: 60px;
+            --main-padding: 1rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            width: 100%;
+            height: var(--header-height);
+            padding: 0 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            background-color: var(--canvas-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            display: flex;
+            width: 100%;
+            height: calc(100vh - var(--header-height));
+            padding: var(--main-padding);
+            gap: var(--main-padding);
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1.5rem 1rem;
+            background-color: var(--canvas-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            align-items: center;
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+
+        .tool-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .tool-group-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: 100%;
+            text-align: center;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tool-btn {
+            background-color: transparent;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .tool-btn:hover {
+            background-color: #e9ecef;
+        }
+
+        .tool-btn.active {
+            border-color: var(--primary-color);
+            background-color: #e7f3ff;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 50px;
+            height: 50px;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+        }
+        input[type="color"]::-moz-color-swatch {
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+        }
+
+        input[type="range"] {
+            width: 120px;
+            cursor: pointer;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background-color 0.2s ease;
+        }
+        
+        .action-btn.primary { background-color: var(--primary-color); }
+        .action-btn.primary:hover { background-color: #0056b3; }
+        .action-btn.secondary { background-color: var(--secondary-color); }
+        .action-btn.secondary:hover { background-color: #5a6268; }
+
+        /* Canvas Container */
+        .canvas-container {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: url('https://images.unsplash.com/photo-1593941707874-ef25b8b4a92b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: 12px;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        canvas {
+            background-color: var(--canvas-bg);
+            cursor: crosshair;
+            display: block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                overflow: auto;
+                height: auto;
+            }
+            .main-content {
+                flex-direction: column;
+                height: auto;
+                padding: 0.5rem;
+                gap: 0.5rem;
+            }
+            .toolbar {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+                width: 100%;
+                padding: 0.75rem;
+                gap: 0.75rem;
+                order: 2; /* Move toolbar below canvas */
+            }
+            .tool-group {
+                flex-direction: column;
+                width: auto;
+                gap: 0.5rem;
+                padding: 0.5rem;
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+            }
+            .tool-group-title {
+                border-bottom: none;
+                padding-bottom: 0;
+                font-size: 0.7rem;
+            }
+            input[type="range"] {
+                width: 80px;
+            }
+            .action-btn {
+                width: auto;
+                padding: 0.5rem 1rem;
+            }
+            .canvas-container {
+                order: 1; /* Move canvas above toolbar */
+                height: 65vh;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="gsap-reveal-header">Simple Whiteboard</h1>
+    </header>
+
+    <div class="main-content">
+        <aside class="toolbar gsap-reveal-toolbar">
+            <div class="tool-group">
+                <span class="tool-group-title">Tools</span>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button id="pen-tool" class="tool-btn active" title="Pen">✏️</button>
+                    <button id="eraser-tool" class="tool-btn" title="Eraser">🧼</button>
+                    <button id="text-tool" class="tool-btn" title="Add Text">T</button>
+                </div>
+            </div>
+
+            <div class="tool-group">
+                <span class="tool-group-title">Color</span>
+                <input type="color" id="color-picker" value="#000000" title="Select Color">
+            </div>
+
+            <div class="tool-group">
+                <span class="tool-group-title">Size</span>
+                <input type="range" id="brush-size" min="1" max="100" value="5" title="Adjust Size">
+            </div>
+            
+            <div class="tool-group">
+                <span class="tool-group-title">Actions</span>
+                <button id="clear-canvas" class="action-btn secondary" title="Clear Canvas">Clear</button>
+                <button id="download-btn" class="action-btn primary" title="Download Image">Download</button>
+            </div>
+        </aside>
+
+        <main class="canvas-container gsap-reveal-canvas">
+            <canvas id="whiteboard"></canvas>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('whiteboard');
+            const ctx = canvas.getContext('2d');
+            const toolbar = document.querySelector('.toolbar');
+
+            const penToolBtn = document.getElementById('pen-tool');
+            const eraserToolBtn = document.getElementById('eraser-tool');
+            const textToolBtn = document.getElementById('text-tool');
+            const colorPicker = document.getElementById('color-picker');
+            const brushSizeSlider = document.getElementById('brush-size');
+            const clearCanvasBtn = document.getElementById('clear-canvas');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            // --- State Management ---
+            let isDrawing = false;
+            let currentTool = 'pen';
+            let brushWidth = 5;
+            let selectedColor = '#000000';
+            let lastX = 0;
+            let lastY = 0;
+            let savedCanvasState = null;
+
+            // --- Canvas Setup ---
+            function setCanvasSize() {
+                const container = document.querySelector('.canvas-container');
+                const dpr = window.devicePixelRatio || 1;
+                const rect = container.getBoundingClientRect();
+                
+                // Save drawing before resize
+                if (canvas.width > 0 && canvas.height > 0) {
+                    savedCanvasState = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                }
+                
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+
+                ctx.scale(dpr, dpr);
+                
+                canvas.style.width = `${rect.width}px`;
+                canvas.style.height = `${rect.height}px`;
+
+                // Restore drawing or set initial background
+                if (savedCanvasState) {
+                    // Naive restore - may distort if aspect ratio changes
+                    ctx.putImageData(savedCanvasState, 0, 0);
+                } else {
+                    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg').trim();
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            
+            // --- Drawing Logic ---
+            function getEventPosition(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startDrawing(e) {
+                e.preventDefault();
+                if (currentTool === 'text') return;
+                isDrawing = true;
+                const pos = getEventPosition(e);
+                [lastX, lastY] = [pos.x, pos.y];
+            }
+
+            function draw(e) {
+                e.preventDefault();
+                if (!isDrawing) return;
+
+                const pos = getEventPosition(e);
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(pos.x, pos.y);
+
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = brushWidth;
+
+                if (currentTool === 'pen') {
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.strokeStyle = selectedColor;
+                } else if (currentTool === 'eraser') {
+                    ctx.globalCompositeOperation = 'destination-out';
+                }
+                
+                ctx.stroke();
+                [lastX, lastY] = [pos.x, pos.y];
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            // --- Text Logic ---
+            function addText(e) {
+                if (currentTool !== 'text') return;
+                
+                const text = prompt("Enter text to add:", "Hello World!");
+                if (text) {
+                    const pos = getEventPosition(e);
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = selectedColor;
+                    ctx.font = `bold ${brushWidth * 3}px Inter`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(text, pos.x, pos.y);
+                }
+                switchTool('pen');
+            }
+
+            // --- Tool & Action Handlers ---
+            function switchTool(tool) {
+                currentTool = tool;
+                document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+                document.getElementById(`${tool}-tool`).classList.add('active');
+                canvas.style.cursor = tool === 'text' ? 'text' : 'crosshair';
+            }
+
+            function clearCanvas() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--canvas-bg').trim();
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                savedCanvasState = null;
+            }
+
+            function downloadCanvas() {
+                const link = document.createElement('a');
+                link.download = 'my-whiteboard.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }
+
+            // --- Event Listeners ---
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseleave', stopDrawing);
+            canvas.addEventListener('touchstart', startDrawing, { passive: false });
+            canvas.addEventListener('touchmove', draw, { passive: false });
+            canvas.addEventListener('touchend', stopDrawing);
+            canvas.addEventListener('click', addText);
+
+            penToolBtn.addEventListener('click', () => switchTool('pen'));
+            eraserToolBtn.addEventListener('click', () => switchTool('eraser'));
+            textToolBtn.addEventListener('click', () => switchTool('text'));
+
+            colorPicker.addEventListener('change', (e) => selectedColor = e.target.value);
+            brushSizeSlider.addEventListener('input', (e) => brushWidth = e.target.value);
+
+            clearCanvasBtn.addEventListener('click', clearCanvas);
+            downloadBtn.addEventListener('click', downloadCanvas);
+            
+            window.addEventListener('resize', setCanvasSize);
+
+            // --- Initializations ---
+            setCanvasSize();
+            switchTool('pen');
+
+            // --- GSAP Animations ---
+            const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+            tl.from(".gsap-reveal-header", { duration: 0.8, y: -50, opacity: 0 })
+              .from(".gsap-reveal-toolbar", { duration: 1, x: -100, opacity: 0 }, "-=0.5")
+              .from(".gsap-reveal-canvas", { duration: 1, scale: 0.95, opacity: 0 }, "<")
+              .from(".tool-group", { duration: 0.5, y: 20, opacity: 0, stagger: 0.1 }, "-=0.7");
+
+            document.querySelectorAll('.tool-btn, .action-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', () => gsap.to(btn, { duration: 0.2, scale: 1.1, ease: "power1.out" }));
+                btn.addEventListener('mouseleave', () => gsap.to(btn, { duration: 0.2, scale: 1, ease: "power1.inOut" }));
+            });
+        });
+    </script>
+</body>
+</html>
